@@ -20,6 +20,9 @@ use diff_parse::File;
 
 /// The path to the `git` binary used by default.
 pub const GIT: &str = "/usr/bin/git";
+/// The path `git` uses in a diff in place of a file that does not
+/// exist.
+const DEV_NULL: &str = "/dev/null";
 
 
 /// Wait for a child process to finish and map failures to an
@@ -70,6 +73,12 @@ where
     // Make sure stdout is flushed properly before invoking a git command
     // to be sure our output arrives before that of git.
     let () = out.flush()?;
+
+    // A file that is being added has no counterpart in the base state,
+    // so there is nothing we could annotate here.
+    if src.file.deref() == DEV_NULL {
+      continue
+    }
 
     // Invoke git with the appropriate options to annotate the lines of
     // the diff.

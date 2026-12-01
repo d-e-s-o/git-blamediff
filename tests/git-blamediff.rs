@@ -307,6 +307,28 @@ fn blame_removed_file() {
 }
 
 
+/// Test that `git-blamediff` works on an added file.
+#[test]
+fn blame_added_file() {
+  let repo = GitRepo::new().unwrap();
+  repo.commit(["--allow-empty"]).unwrap();
+
+  repo
+    .write("main.py", "# main.py", WriteMode::Overwrite)
+    .unwrap();
+  repo.add(["main.py"]).unwrap();
+
+  // The file does not exist in the base state, so there is no revision
+  // we could attribute any line to.
+  let out = repo.blamediff(["--staged"], NO_ARGS).unwrap();
+  let expected = r#"--- /dev/null
++++ main.py
+"#;
+
+  assert_eq!(String::from_utf8(out).unwrap(), expected)
+}
+
+
 /// Verify that we can pass additional arguments to git-blame.
 #[test]
 fn blame_with_additional_arguments() {

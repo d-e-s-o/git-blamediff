@@ -1,3 +1,8 @@
+Unreleased
+----------
+- Fixed failure on diffs that add a new file
+
+
 0.1.2
 -----
 - Removed unused `once_cell` and `regex` dependencies
