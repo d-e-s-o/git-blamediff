@@ -1,10 +1,9 @@
-// Copyright (C) 2022 Daniel Mueller <deso@posteo.net>
+// Copyright (C) 2022-2026 Daniel Mueller <deso@posteo.net>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::ffi::OsStr;
 use std::fs::File;
 use std::io::Error;
-use std::io::ErrorKind;
 use std::io::Read as _;
 use std::io::Result;
 use std::io::Write as _;
@@ -177,7 +176,7 @@ impl GitRepo {
         .chain(args.into_iter().map(|s| s.to_string())),
     )?;
 
-    let sha1 = String::from_utf8(output).map_err(|error| Error::new(ErrorKind::Other, error))?;
+    let sha1 = String::from_utf8(output).map_err(Error::other)?;
     let sha1 = sha1.trim();
     Ok(sha1.to_string())
   }
@@ -189,10 +188,10 @@ impl GitRepo {
   {
     let path = path.as_ref();
     if !path.is_relative() {
-      return Err(Error::new(
-        ErrorKind::Other,
-        format!("provided path {} is not relative", path.display()),
-      ))
+      return Err(Error::other(format!(
+        "provided path {} is not relative",
+        path.display()
+      )))
     }
 
     let mut options = File::options();

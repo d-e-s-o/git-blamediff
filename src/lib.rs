@@ -1,4 +1,4 @@
-// Copyright (C) 2022 Daniel Mueller <deso@posteo.net>
+// Copyright (C) 2022-2026 Daniel Mueller <deso@posteo.net>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::env::Args;
@@ -7,7 +7,6 @@ use std::io::stdout;
 use std::io::BufRead as _;
 use std::io::BufReader;
 use std::io::Error;
-use std::io::ErrorKind;
 use std::io::Result;
 use std::io::Write as _;
 use std::ops::Deref as _;
@@ -43,10 +42,10 @@ where
       // error, to at least give the user something.
       if stderr.read_line(&mut line).is_ok() {
         let line = line.trim();
-        return Err(Error::new(ErrorKind::Other, format!("{error}: {line}")))
+        return Err(Error::other(format!("{error}: {line}")))
       }
     }
-    return Err(Error::new(ErrorKind::Other, error))
+    return Err(Error::other(error))
   }
   Ok(child.stdout)
 }
