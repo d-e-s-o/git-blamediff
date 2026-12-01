@@ -75,8 +75,10 @@ where
     let () = out.flush()?;
 
     // A file that is being added has no counterpart in the base state,
+    // and a hunk consisting only of insertions covers no source line at
+    // all. Handing an empty range to `git blame` fails in both cases,
     // so there is nothing we could annotate here.
-    if src.file.deref() == DEV_NULL {
+    if src.file.deref() == DEV_NULL || src.count == 0 {
       continue
     }
 

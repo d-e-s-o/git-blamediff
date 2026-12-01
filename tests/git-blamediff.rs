@@ -329,6 +329,37 @@ fn blame_added_file() {
 }
 
 
+/// Check that `git-blamediff` works on a hunk that only inserts lines.
+#[test]
+fn blame_insertion_only_hunk() {
+  let repo = GitRepo::new().unwrap();
+  repo.commit(["--allow-empty"]).unwrap();
+
+  repo
+    .write("main.py", "# main.py\n# end.py", WriteMode::Overwrite)
+    .unwrap();
+  repo.add(["main.py"]).unwrap();
+  repo.commit(NO_ARGS).unwrap();
+
+  repo
+    .write(
+      "main.py",
+      "# main.py\n# Hello, World!\n# end.py",
+      WriteMode::Overwrite,
+    )
+    .unwrap();
+
+  // Without any context lines the hunk does not cover a single line of
+  // the base state.
+  let out = repo.blamediff(["-U0"], NO_ARGS).unwrap();
+  let expected = r#"--- main.py
++++ main.py
+"#;
+
+  assert_eq!(String::from_utf8(out).unwrap(), expected)
+}
+
+
 /// Verify that we can pass additional arguments to git-blame.
 #[test]
 fn blame_with_additional_arguments() {
