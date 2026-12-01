@@ -265,9 +265,7 @@ fn blame_single_file_single_line() {
   let short = format!("--short={GIT_SHA1_DIGITS}");
   let sha1 = repo.rev_parse([&short, "HEAD"]).unwrap();
 
-  // Contrary to `git-rev-parse`, `git-blame` adds one to the provided
-  // length of the SHA-1.
-  let abbrev = format!("--abbrev={}", GIT_SHA1_DIGITS - 1);
+  let abbrev = format!("--abbrev={}", GIT_SHA1_DIGITS);
   let out = repo.blamediff(NO_ARGS, [abbrev]).unwrap();
   let expected = format!(
     r#"--- main.py
@@ -296,7 +294,7 @@ fn blame_removed_file() {
   let short = format!("--short={GIT_SHA1_DIGITS}");
   let sha1 = repo.rev_parse([&short, "HEAD"]).unwrap();
 
-  let abbrev = format!("--abbrev={}", GIT_SHA1_DIGITS - 1);
+  let abbrev = format!("--abbrev={}", GIT_SHA1_DIGITS);
   let out = repo.blamediff(["--staged"], [abbrev]).unwrap();
   let expected = format!(
     r#"--- main.py
