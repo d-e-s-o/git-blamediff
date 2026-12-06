@@ -1,5 +1,5 @@
-Unreleased
-----------
+0.1.3
+-----
 - Fixed failure on diffs that add a new file
 
 
